@@ -1,3 +1,6 @@
 [submodule "univrm"]
 	path = UniVRM-0.128.0
 	url = https://github.com/vrm-c/UniVRM.git
+[submodule "UniVRM-0.128.0"]
+	path = UniVRM-0.128.0
+	url = https://github.com/vrm-c/UniVRM.git
