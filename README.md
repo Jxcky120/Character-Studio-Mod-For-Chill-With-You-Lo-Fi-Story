@@ -106,4 +106,4 @@ Follow the creator's current terms and the [Piapro Character License](https://pi
 
 ## Third-party code
 
-The runtime uses selected C# sources from [UniVRM 0.128.0](https://github.com/vrm-c/UniVRM/tree/v0.128.0), including local spring-bone changes for Hair Guard. Preserve the [UniVRM](UniVRM-0.128.0/LICENSE.txt), [UniGLTF](UniVRM-0.128.0/Packages/UniGLTF/LICENSE.md), [VRM](UniVRM-0.128.0/Packages/VRM/LICENSE.md) and [MToon](UniVRM-0.128.0/Packages/VRM/MToon/LICENSE) notices when distributing the runtime.
+The runtime uses selected C# sources from [UniVRM 0.128.0](https://github.com/vrm-c/UniVRM/tree/v0.128.0). Preserve the [UniVRM](UniVRM-0.128.0/LICENSE.txt), [UniGLTF](UniVRM-0.128.0/Packages/UniGLTF/LICENSE.md), [VRM](UniVRM-0.128.0/Packages/VRM/LICENSE.md) and [MToon](UniVRM-0.128.0/Packages/VRM/MToon/LICENSE) notices when distributing the runtime.
