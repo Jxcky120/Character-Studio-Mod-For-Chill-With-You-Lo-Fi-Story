@@ -232,7 +232,7 @@ namespace CharacterStudio
             _faceExpressionBindings.Clear();
             _faceExpressionTargets.Clear();
 
-            var targets = new List<(SkinnedMeshRenderer Renderer, int Index, string Name, string Preset)>();
+            var targets = new List<(SkinnedMeshRenderer Renderer, int Index, string Name, string Preset, string Family)>();
             foreach (var renderer in target.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!renderer.sharedMesh) continue;
@@ -241,7 +241,7 @@ namespace CharacterStudio
                     var name = renderer.sharedMesh.GetBlendShapeName(i);
                     var preset = FacePresetFromName(name);
                     if (preset == null) continue;
-                    targets.Add((renderer, i, name, preset));
+                    targets.Add((renderer, i, name, preset, FaceFamilyFromName(name)));
                     _faceExpressionTargets.Add(i);
                     renderer.SetBlendShapeWeight(i, 0);
                 }
@@ -256,7 +256,8 @@ namespace CharacterStudio
                     var sourceName = mesh.GetBlendShapeName(i);
                     var preset = FacePresetFromName(sourceName);
                     if (preset == null) continue;
-                    foreach (var destination in targets.Where(t => t.Preset == preset))
+                    var family = FaceFamilyFromName(sourceName);
+                    foreach (var destination in targets.Where(t => FaceFamiliesMatch(family, t.Family) && FacePresetsMatch(preset, t.Preset)))
                     {
                         _faceExpressionBindings.Add(new FaceExpressionBinding
                         {
@@ -314,10 +315,10 @@ namespace CharacterStudio
             var normalized = name.Trim().ToLowerInvariant().Replace("_", "").Replace("-", "")
                 .Replace(" ", "").Replace(".", "").Replace("２", "2")
                 .Replace("blendshape1", "").Replace("blendshape", "");
-            if (normalized.Contains("blinkr") || normalized.Contains("blinkright") ||
+            if (normalized.Contains("blinkr") || normalized.Contains("blinkright") || normalized.Contains("closer") ||
                 normalized.Contains("winkright") || normalized.Contains("wink2right") ||
                 ((normalized.Contains("ウィンク") || normalized.Contains("ｳｨﾝｸ")) && normalized.Contains("右"))) return "blink_r";
-            if (normalized.Contains("blinkl") || normalized.Contains("blinkleft") ||
+            if (normalized.Contains("blinkl") || normalized.Contains("blinkleft") || normalized.Contains("closel") ||
                 normalized.Contains("winkleft") || normalized.Contains("wink2") ||
                 normalized.Contains("ウィンク") || normalized.Contains("ｳｨﾝｸ")) return "blink_l";
             if (normalized.Contains("blink") || normalized.Contains("eyeclose") ||
@@ -326,28 +327,54 @@ namespace CharacterStudio
 
             if (normalized.Contains("anger") || normalized.Contains("angry") || normalized.Contains("怒り"))
                 return "angry";
-            if (normalized.Contains("narrow") && normalized.Contains("mouth")) return "i";
-            if (normalized.Contains("wide") && normalized.Contains("mouth")) return "a";
+            if (normalized.Contains("narrow") && (normalized.Contains("mouth") || normalized.Contains("mth"))) return "i";
+            if (normalized.Contains("wide") && (normalized.Contains("mouth") || normalized.Contains("mth"))) return "a";
             if (normalized.Contains("joy") || normalized.Contains("happy") || normalized.Contains("smile") ||
                 normalized.Contains("ワ") || normalized.Contains("はぅ")) return "joy";
             if (normalized.Contains("fun") || normalized.Contains("笑い")) return "fun";
 
             if (normalized == "a" || normalized == "あ" || normalized == "moutha" ||
                 normalized == "mouthaa" || normalized == "vowela" ||
-                ((normalized.Contains("mouth") || normalized.Contains("vowel")) && normalized.EndsWith("a"))) return "a";
+                ((normalized.Contains("mouth") || normalized.Contains("mth") || normalized.Contains("vowel")) && normalized.EndsWith("a"))) return "a";
             if (normalized == "i" || normalized == "い" || normalized == "mouthi" ||
                 normalized == "mouthii" || normalized == "voweli" ||
-                ((normalized.Contains("mouth") || normalized.Contains("vowel")) && normalized.EndsWith("i"))) return "i";
+                ((normalized.Contains("mouth") || normalized.Contains("mth") || normalized.Contains("vowel")) && normalized.EndsWith("i"))) return "i";
             if (normalized == "u" || normalized == "う" || normalized == "mouthu" ||
                 normalized == "mouthuu" || normalized == "vowelu" ||
-                ((normalized.Contains("mouth") || normalized.Contains("vowel")) && normalized.EndsWith("u"))) return "u";
+                ((normalized.Contains("mouth") || normalized.Contains("mth") || normalized.Contains("vowel")) && normalized.EndsWith("u"))) return "u";
             if (normalized == "e" || normalized == "え" || normalized == "mouthe" ||
                 normalized == "mouthee" || normalized == "vowele" ||
-                ((normalized.Contains("mouth") || normalized.Contains("vowel")) && normalized.EndsWith("e"))) return "e";
+                ((normalized.Contains("mouth") || normalized.Contains("mth") || normalized.Contains("vowel")) && normalized.EndsWith("e"))) return "e";
             if (normalized == "o" || normalized == "お" || normalized == "moutho" ||
                 normalized == "mouthoo" || normalized == "vowelo" ||
-                ((normalized.Contains("mouth") || normalized.Contains("vowel")) && normalized.EndsWith("o"))) return "o";
+                ((normalized.Contains("mouth") || normalized.Contains("mth") || normalized.Contains("vowel")) && normalized.EndsWith("o"))) return "o";
             return null;
+        }
+
+        private static string FaceFamilyFromName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "all";
+            var normalized = name.Trim().ToLowerInvariant().Replace("_", "").Replace("-", "")
+                .Replace(" ", "").Replace(".", "").Replace("blendshape1", "").Replace("blendshape", "");
+            if (normalized.Contains("eyebrow") || normalized.Contains("eyeblow") ||
+                normalized.Contains("brow") || normalized.Contains("brw")) return "brow";
+            if (normalized.Contains("eye") || normalized.Contains("blink") || normalized.Contains("wink")) return "eye";
+            if (normalized.Contains("mouth") || normalized.Contains("mth")) return "mouth";
+            return "all";
+        }
+
+        private static bool FaceFamiliesMatch(string source, string target)
+        {
+            // Some VRMs use locale-specific names that don't identify a facial region.
+            // Keep preset matching as a fallback for those shapes; use strict regions when both are known.
+            return source == target || source == "all" || target == "all";
+        }
+
+        private static bool FacePresetsMatch(string source, string target)
+        {
+            // Keep general blinks separate from left/right blinks. Some avatars have all
+            // three shapes, and driving them together can fold the eyelids too far inward.
+            return source == target;
         }
 
         private void FixCostumeLiningUvs(Animator avatar)

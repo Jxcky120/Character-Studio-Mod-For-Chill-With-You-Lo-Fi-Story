@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AllowUnsafeBlocks>true</AllowUnsafeBlocks><LangVersion>latest</LangVersion><DefineConstants>UNITY_2022_3_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_STANDALONE_WIN</DefineConstants></PropertyGroup>
+<PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AllowUnsafeBlocks>true</AllowUnsafeBlocks><LangVersion>latest</LangVersion><DefineConstants>UNITY_5_6_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_STANDALONE_WIN</DefineConstants></PropertyGroup>
 <Import Project="../GameReferences.props" />
 <ItemGroup>
 <Compile Include="../UniVRM-0.128.0/Assets/UniGLTF/Runtime/**/*.cs;../UniVRM-0.128.0/Assets/UniGLTF/UniUnlit/Runtime/**/*.cs;../UniVRM-0.128.0/Assets/VRM/Runtime/**/*.cs;../UniVRM-0.128.0/Assets/VRM/MToon/Runtime/**/*.cs" />

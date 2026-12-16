@@ -35,7 +35,7 @@ The studio panel lets you fit and manage a loaded avatar in game. These examples
 
 Start with **Auto Fit** in Model & Hands. Adjust head size and position first, then hand follow and wrist offsets. Use brightness to fine-tune the avatar without affecting the room. Hair Guard can reduce chair clipping but may also affect standing poses.
 
-In **Accessories**, hide, move or resize individual items. Auto Lift estimates glasses and headset height using eye spacing. Start with both lift sliders at zero because manual adjustments add to the estimate.
+In **Accessories**, hide, move or resize individual items. Auto Lift is enabled for new model profiles and estimates glasses and headset height. Use the glasses depth slider to adjust glasses forward or backward manually, as for now no reliable calculation has been made yet.
 
 Studio saves changes beside each VRM. For example, `Avatar.vrm` uses `Avatar-config.ini`. Keep both files together when moving a model.
 
@@ -69,6 +69,8 @@ Check `BepInEx/LogOutput.log` for loading errors. F9 appends scene and model det
 Use the .NET SDK (developed with .NET 10), a local game installation and BepInEx 5. Both projects target .NET Standard 2.1. UniVRM 0.128.0 runtime source is a separate dependency. UniVRM 0.128.0 is included as a Git submodule.
 
 The build looks under the default Steam library in Program Files (x86). For another library, create `Game.local.props` beside `CharacterStudio.csproj` and replace the example path with the folder containing `BepInEx` and `Chill With You_Data`.
+
+The runtime project defines `UNITY_5_6_OR_NEWER` to match the game's Unity version. UniVRM 0.128.0 uses this symbol for its `upperChest` bone mapping; without it, the older fallback can map `upperChest` to `LastBone` and fail while importing some VRMs.
 
 ```xml
 <Project>

@@ -21,8 +21,8 @@ namespace CharacterStudio
     {
         public bool AutoFit = true;
         public float GlassesLift;
-        public float Brightness = 1f, HeadsetLift;
-        public bool AutoLift;
+        public float Brightness = 1f, HeadsetLift, GlassesDepth;
+        public bool AutoLift = true;
         public float FitScale = 1, HandFollow = 1, HeadTrim = 1;
         public Vector3 FitOffset, HeadOffset;
         public float Scale = 1;
@@ -39,6 +39,8 @@ namespace CharacterStudio
     public sealed partial class CharacterStudioPlugin
     {
         private bool _showConfig;
+        private bool _showModelPicker;
+        private bool _showConfiguration;
         private string _selectedVrmPath;
         private CharacterSettings _activeSettings = new CharacterSettings();
         private AccessoryRuntime[] _accessories = Array.Empty<AccessoryRuntime>();
@@ -46,6 +48,7 @@ namespace CharacterStudio
         private Vector3 _leftHandRest, _rightHandRest;
         private GUIStyle _panelStyle, _titleStyle, _sectionStyle, _buttonStyle, _labelStyle, _visibleButtonStyle, _hiddenButtonStyle;
         private Vector2 _configScroll;
+        private Vector2 _modelListScroll;
         private bool _iniDirty;
         private int _activeTab;
         private GUIStyle _scrollbarStyle, _scrollViewStyle, _cardStyle;
@@ -102,23 +105,51 @@ namespace CharacterStudio
             GUILayout.EndHorizontal();
             string dir = Path.Combine(Paths.PluginPath, "CustomCharacters");
             Directory.CreateDirectory(dir);
+            var modelFiles = Directory.GetFiles(dir, "*.vrm").OrderBy(Path.GetFileName).ToArray();
             GUILayout.Space(8);
-            foreach (var file in Directory.GetFiles(dir, "*.vrm").OrderBy(Path.GetFileName))
+            if (!string.IsNullOrEmpty(_selectedVrmPath))
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Path.GetFileName(file), _labelStyle);
-                string text = file == _selectedVrmPath ? "Selected" : "Select";
-                if (GUILayout.Button(text, _buttonStyle, GUILayout.Width(95)))
+                GUILayout.Label("MODEL: " + Path.GetFileName(_selectedVrmPath), _labelStyle);
+                if (GUILayout.Button(_showConfiguration ? "Hide settings" : "Configure", _buttonStyle, GUILayout.Width(120)))
+                    _showConfiguration = !_showConfiguration;
+                if (GUILayout.Button(_showModelPicker ? "Close list" : "Change", _buttonStyle, GUILayout.Width(90)))
                 {
-                    _startupPath = null;
-                    if (_model || _loading) RestoreModel();
-                    _selectedVrmPath = file == _selectedVrmPath ? null : file;
-                    _activeSettings = string.IsNullOrEmpty(_selectedVrmPath) ? new CharacterSettings() : ReadSettings(file);
-                    SaveSettingsIfMissing();
+                    _showModelPicker = !_showModelPicker;
+                    if (_showModelPicker) _showConfiguration = false;
                 }
                 GUILayout.EndHorizontal();
             }
-            if (!string.IsNullOrEmpty(_selectedVrmPath))
+            if (string.IsNullOrEmpty(_selectedVrmPath) || _showModelPicker)
+            {
+                GUILayout.BeginVertical(_cardStyle, GUILayout.ExpandWidth(true));
+                GUILayout.Label(modelFiles.Length == 0 ? "Put VRM files in CustomCharacters." : "CHOOSE A MODEL", _sectionStyle);
+                if (modelFiles.Length > 0)
+                {
+                    float listHeight = Mathf.Min(180f, Mathf.Max(72f, modelFiles.Length * 38f));
+                    _modelListScroll = GUILayout.BeginScrollView(_modelListScroll, false, true,
+                        GUIStyle.none, _scrollbarStyle, _scrollViewStyle, GUILayout.Height(listHeight));
+                    foreach (var file in modelFiles)
+                    {
+                        string fileName = Path.GetFileName(file);
+                        string label = file == _selectedVrmPath ? "[Selected] " + fileName : fileName;
+                        if (GUILayout.Button(label, _buttonStyle, GUILayout.Height(34)))
+                        {
+                            _startupPath = null;
+                            if (_model || _loading) RestoreModel();
+                            _selectedVrmPath = file;
+                            _activeSettings = ReadSettings(file);
+                            SaveSettingsIfMissing();
+                            _showModelPicker = false;
+                            _showConfiguration = false;
+                            _configScroll = Vector2.zero;
+                        }
+                    }
+                    GUILayout.EndScrollView();
+                }
+                GUILayout.EndVertical();
+            }
+            if (!string.IsNullOrEmpty(_selectedVrmPath) && _showConfiguration)
             {
                 var card = GUILayoutUtility.GetRect(1, 96, GUILayout.ExpandWidth(true));
                 GUI.Box(card, GUIContent.none, _cardStyle);
@@ -182,6 +213,7 @@ namespace CharacterStudio
                 if (_activeSettings.AutoLift && _alignment != null)
                     GUILayout.Label($"Auto (mm)    Glasses {_glassesAuto*1000:F1}    Headset {_headsetAuto*1000:F1}", _muted);
                 Change(ref _activeSettings.GlassesLift, SliderAndInput("Glasses lift (m)", _activeSettings.GlassesLift, -.03f, .03f, .001f));
+                Change(ref _activeSettings.GlassesDepth, SliderAndInput("Glasses depth (m)", _activeSettings.GlassesDepth, -.05f, .05f, .001f));
                 Change(ref _activeSettings.HeadsetLift, SliderAndInput("Headset lift (m)", _activeSettings.HeadsetLift, -.1f, .1f, .001f));
                 foreach (var accessory in _accessories)
                 {
@@ -354,7 +386,7 @@ namespace CharacterStudio
         {
             ResetFit();
             _activeSettings.Brightness=1f; _activeSettings.HeadsetLift=0f;
-            _activeSettings.GlassesLift=0f;
+            _activeSettings.GlassesLift=0f; _activeSettings.GlassesDepth=0f;
             foreach(var a in _activeSettings.Accessories.Values) { a.Hidden=false; a.Scale=1; a.Offset=Vector3.zero; }
             SaveCurrentSettings();
         }
@@ -445,6 +477,8 @@ namespace CharacterStudio
                     c.HeadsetLift=Mathf.Clamp(headset,-.1f,.1f);
                 if (p[0] == "GlassesLift" && float.TryParse(p[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var lift))
                     c.GlassesLift=Mathf.Clamp(lift,-.03f,.03f);
+                if (p[0] == "GlassesDepth" && float.TryParse(p[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var depth))
+                    c.GlassesDepth=Mathf.Clamp(depth,-.05f,.05f);
                 if (p[0] == "FitOffset") c.FitOffset = ParseVector(p[1]);
                 if (p[0] == "HeadTrim" && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var headTrim))
                     c.HeadTrim = Mathf.Clamp(headTrim, .7f, 2f);
@@ -484,10 +518,11 @@ namespace CharacterStudio
             "LeftHand="+Format(c.LeftHand), "RightHand="+Format(c.RightHand),
             "AutoFit="+c.AutoFit, "FitOffset="+Format(c.FitOffset),
             "AutoLift="+c.AutoLift,
+            "GlassesDepth="+c.GlassesDepth.ToString("R",CultureInfo.InvariantCulture),
             "FitScale="+c.FitScale.ToString("R",CultureInfo.InvariantCulture),
             "HandFollow="+c.HandFollow.ToString("R",CultureInfo.InvariantCulture),
             "HeadTrim="+c.HeadTrim.ToString("R",CultureInfo.InvariantCulture),
-            "HeadOffset="+Format(c.HeadOffset), "GlassesLift="+c.GlassesLift.ToString("R",CultureInfo.InvariantCulture), "ProfileVersion=8" }
+            "HeadOffset="+Format(c.HeadOffset), "GlassesLift="+c.GlassesLift.ToString("R",CultureInfo.InvariantCulture), "ProfileVersion=9" }
             .Concat(c.Accessories.SelectMany(p=>new[]{"Accessory."+p.Key+".Hidden="+p.Value.Hidden,"Accessory."+p.Key+".Scale="+p.Value.Scale.ToString("R",CultureInfo.InvariantCulture),"Accessory."+p.Key+".Offset="+Format(p.Value.Offset)})).ToArray());
         private static string Format(Vector3 v) => v.x.ToString("R",CultureInfo.InvariantCulture)+","+v.y.ToString("R",CultureInfo.InvariantCulture)+","+v.z.ToString("R",CultureInfo.InvariantCulture);
         private AccessorySettings GetSetting(string name) => GetSetting(_activeSettings,name);
@@ -520,6 +555,7 @@ namespace CharacterStudio
             bool auto = _activeSettings.AutoLift && _alignment != null;
             _glassesAuto = auto ? _alignment.AccessoryLift(false,up,_activeSettings.AutoFit) : 0f;
             _headsetAuto = auto ? _alignment.AccessoryLift(true,up,_activeSettings.AutoFit) : 0f;
+            var forward = head ? head.forward : _source.transform.forward;
             foreach (var a in _accessories) if (a.Transform)
             {
                 var setting=GetSetting(a.Name);
@@ -527,7 +563,8 @@ namespace CharacterStudio
                 a.Transform.localPosition = a.Position + setting.Offset;
                 bool headset = a.Name.IndexOf("headphone",StringComparison.OrdinalIgnoreCase)>=0 || a.Name.IndexOf("headset",StringComparison.OrdinalIgnoreCase)>=0;
                 a.Transform.position += up * (headset ? _headsetAuto + _activeSettings.HeadsetLift
-                    : _glassesAuto + _activeSettings.GlassesLift);
+                    : _glassesAuto + _activeSettings.GlassesLift) +
+                    (!headset ? forward * _activeSettings.GlassesDepth : Vector3.zero);
                 a.Transform.localScale = a.Scale * setting.Scale;
             }
         }
