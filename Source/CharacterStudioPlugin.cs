@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace CharacterStudio
 {
-    [BepInPlugin("local.chillwithyou.characterstudio", "Character Studio", "0.8.2")]
+    [BepInPlugin("local.chillwithyou.characterstudio", "Character Studio", "1.0.0")]
     public sealed partial class CharacterStudioPlugin : BaseUnityPlugin
     {
         private ManualLogSource _log;
