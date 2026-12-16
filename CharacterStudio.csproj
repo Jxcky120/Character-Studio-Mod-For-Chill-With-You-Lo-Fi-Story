@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CharacterStudio</AssemblyName>
+    <RootNamespace>CharacterStudio</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Source/**/*.cs" />
+    <ProjectReference Include="Runtime/ChillVrmRuntime.csproj" />
+  </ItemGroup>
+  <Import Project="GameReferences.props" />
+</Project>
