@@ -100,6 +100,7 @@ Follow the creator's current terms and the [Piapro Character License](https://pi
 ## TODO
 - Add support for loading VRM 1.0 avatars.
 - Test compatibility with additional VRM models.
+- Support UnityPackage to convert to VRM.
 
 ## Third-party code
 
