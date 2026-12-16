@@ -1,10 +1,10 @@
 # Character Studio
 
-Character Studio is a BepInEx plugin for **Chill with You Lo-Fi Story** on Windows. Load a VRM 0.x avatar directly in the game and adjust its pose, size, brightness and accessories. Each model gets its own settings file.
+Character Studio is a BepInEx plugin for **[Chill with You: Lo-Fi Story](https://store.steampowered.com/app/3548580/Chill_with_You_Lo-Fi_Story/)** on Windows. Load a VRM 0.x avatar directly in the game and adjust its pose, size, brightness and accessories. Each model gets its own settings file.
 
 ## Install
 
-1. Install BepInEx 5 for the game and run it once. (Development used BepInEx 5.4.23.6.)
+1. Install [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) for **Chill with You: Lo-Fi Story** and run the game once.
 2. Close the game. 
 3. Copy `CharacterStudio.dll` and `ChillVrmRuntime.dll` from a release or your own build into `BepInEx/plugins`.
 4. Put your `.vrm` files in `BepInEx/plugins/CustomCharacters`. Create the folder if needed.
