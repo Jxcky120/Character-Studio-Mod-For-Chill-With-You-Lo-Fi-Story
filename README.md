@@ -97,6 +97,10 @@ The model used while developing and testing Character Studio is [Tomarudo-style 
 
 Follow the creator's current terms and the [Piapro Character License](https://piapro.jp/license/pcl/summary). The BOOTH listing prohibits redistribution and commercial use. 
 
+## TODO
+- Add support for loading VRM 1.0 avatars.
+- Test compatibility with additional VRM models.
+
 ## Third-party code
 
-The runtime uses selected C# sources from [UniVRM 0.128.0](https://github.com/vrm-c/UniVRM/tree/v0.128.0), including local spring-bone changes for Hair Guard. Preserve the [UniVRM](UniVRM-0.128.0/LICENSE.txt), [UniGLTF](UniVRM-0.128.0/Assets/UniGLTF/LICENSE.md), [VRM](UniVRM-0.128.0/Assets/VRM/LICENSE.md) and [MToon](UniVRM-0.128.0/Assets/VRM/MToon/LICENSE) notices when distributing the runtime.
+The runtime uses selected C# sources from [UniVRM 0.128.0](https://github.com/vrm-c/UniVRM/tree/v0.128.0), including local spring-bone changes for Hair Guard. Preserve the [UniVRM](UniVRM-0.128.0/LICENSE.txt), [UniGLTF](UniVRM-0.128.0/Packages/UniGLTF/LICENSE.md), [VRM](UniVRM-0.128.0/Packages/VRM/LICENSE.md) and [MToon](UniVRM-0.128.0/Packages/VRM/MToon/LICENSE) notices when distributing the runtime.
