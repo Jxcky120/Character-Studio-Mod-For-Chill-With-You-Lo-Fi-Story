@@ -66,7 +66,7 @@ Check `BepInEx/LogOutput.log` for loading errors. F9 appends scene and model det
 
 ## Build from source
 
-Use the .NET SDK (developed with .NET 10), a local game installation and BepInEx 5. Both projects target .NET Standard 2.1. UniVRM 0.128.0 runtime source is a separate dependency and is not included in this source package. Restore it under `UniVRM-0.128.0` before building. The plan is to add it as a Git submodule.
+Use the .NET SDK (developed with .NET 10), a local game installation and BepInEx 5. Both projects target .NET Standard 2.1. UniVRM 0.128.0 runtime source is a separate dependency. UniVRM 0.128.0 is included as a Git submodule.
 
 The build looks under the default Steam library in Program Files (x86). For another library, create `Game.local.props` beside `CharacterStudio.csproj` and replace the example path with the folder containing `BepInEx` and `Chill With You_Data`.
 
