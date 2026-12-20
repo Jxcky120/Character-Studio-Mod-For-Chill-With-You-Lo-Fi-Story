@@ -5,10 +5,15 @@ Character Studio is a BepInEx plugin for **[Chill with You: Lo-Fi Story](https:/
 ## Install
 
 1. Install [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) for **Chill with You: Lo-Fi Story** and run the game once.
-2. Close the game. 
-3. Copy `CharacterStudio.dll` and `ChillVrmRuntime.dll` from a release or your own build into `BepInEx/plugins`.
-4. Put your `.vrm` files in `BepInEx/plugins/CustomCharacters`. Create the folder if needed.
-5. Enter the room, press **F8**, select an avatar and click **Load**.
+2. Close the game.
+3. Open BepInEx/config/BepInEx.cfg and set HideManagerGameObject to true under the [Chainloader] section: (Let me know if other plugins require this to be off tho...)
+```
+[Chainloader]
+HideManagerGameObject = true
+```
+4. Copy `CharacterStudio.dll` and `ChillVrmRuntime.dll` from a release or your own build into `BepInEx/plugins`.
+5. Put your `.vrm` files in `BepInEx/plugins/CustomCharacters`. Create the folder if needed.
+6. Enter the room, press **F8**, select an avatar and click **Load**.
 
 ## Controls
 
